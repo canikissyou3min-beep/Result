@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. APJ Kalam - Result Portal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    
+    body {
+      background: #f4f6f9;
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+    /* Screen Management: Hide screens by default */
+    .screen { display: none; width: 100%; }
+    .screen.active { display: block; }
+
+    /* ---- 1. LOGIN SCREEN STYLES ---- */
+    .login-body {
+      background: linear-gradient(rgba(139, 0, 0, 0.85), rgba(20, 20, 20, 0.9)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #8B0000, #A00000);
+      color: white;
+      text-align: center;
+      padding: 35px 20px;
+    }
+    .logo { font-size: 46px; margin-bottom: 10px; }
+    .title { font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+    .header p { font-size: 14px; opacity: 0.9; margin-top: 5px; }
+    .form-area { padding: 30px 25px; }
+    .form-area h3 { text-align: center; margin-bottom: 25px; color: #333; font-weight: 600; font-size: 20px; }
+    .input-group { position: relative; margin-bottom: 20px; }
+    .input-group label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; font-weight: 500; }
+    input, select {
+      width: 100%; padding: 14px 16px; border: 2px solid #eaeaea; border-radius: 8px; font-size: 15px; outline: none; transition: all 0.3s ease; background: #fafafa;
+    }
+    input:focus { border-color: #8B0000; background: #fff; box-shadow: 0 4px 12px rgba(139,0,0,0.1); }
+    .btn {
+      width: 100%; padding: 15px; background: #8B0000; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; box-shadow: 0 6px 20px rgba(139,0,0,0.25); transition: all 0.3s ease;
+    }
+    .btn:hover { background: #A00000; }
+    .admin-link { text-align: center; margin-top: 25px; font-size: 14px; color: #666; }
+    .admin-link a { color: #8B0000; text-decoration: none; font-weight: 600; border-bottom: 1px dashed #8B0000; }
+
+    /* ---- 2. ADMIN PANEL STYLES ---- */
+    .admin-container { max-width: 650px; margin: 30px auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    h1 { color: #8B0000; text-align: center; font-size: 28px; font-weight: 700; }
+    .sub-title { text-align: center; color: #666; font-size: 14px; margin-bottom: 25px; }
+    .btn-logout { background: #444; max-width: 110px; padding: 10px; margin: 0 auto 30px auto; display: block; border-radius: 6px; font-size: 14px; text-align: center; color: white; border: none; cursor: pointer; }
+    h2 { font-size: 18px; font-weight: 600; margin: 20px 0 15px 0; color: #444; border-left: 4px solid #8B0000; padding-left: 10px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+    @media(max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+    .input-field { display: flex; flex-direction: column; margin-bottom: 12px; }
+    .input-field label { font-size: 13px; color: #555; margin-bottom: 5px; font-weight: 500; }
+    input[type="file"] { background: #fff; border: 2px dashed #ccc; padding: 10px; cursor: pointer; }
+    .list { margin-top: 40px; border-top: 2px solid #eee; padding-top: 25px; }
+    .student-item { background: #fff; padding: 14px; margin: 10px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eaeaea; }
+    .delete-btn { background: #dc3545; max-width: 80px; padding: 8px 12px; font-size: 13px; margin: 0; border: none; color: white; border-radius: 6px; cursor: pointer; }
+    
+    /* ---- 3. RESULT SCREEN STYLES ---- */
+    .result-container { max-width: 750px; margin: 30px auto; background: white; padding: 30px; border-radius: 16px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    #content { margin: 20px 0; background: #fbfbfb; padding: 20px; border-radius: 12px; border: 2px dashed #e2e8f0; text-align: left; }
+    .meta-box { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #edf2f7; }
+    .meta-box h3 { font-size: 18px; color: #1a202c; font-weight: 600; }
+    .pdf-frame-wrapper { width: 100%; height: 480px; margin-top: 15px; border: 2px solid #8B0000; border-radius: 8px; overflow: hidden; }
+    iframe { width: 100%; height: 100%; border: none; }
+    .download-btn { display: flex; align-items: center; justify-content: center; margin: 15px 0; background: #2d3748; color: white; padding: 12px 20px; text-decoration: none; border-radius: 8px; font-size: 14px; }
+  </style>
+</head>
+<body id="main-body" class="login-body">
+
+  <div id="screen-login" class="screen active">
+    <div class="login-container">
+      <div class="header">
+        <div class="logo" id="portal-logo">🎓</div>
+        <div class="title" id="portal-title">Dr. APJ Kalam</div>
+        <p>Student Result Portal</p>
+      </div>
+      
+      <div class="form-area">
+        <h3>रिजल्ट लॉगिन करें</h3>
+        <div class="input-group">
+          <label>अनुक्रमांक (Roll Number)</label>
+          <input type="text" id="login-roll" placeholder="अपना रोल नंबर दर्ज करें">
+        </div>
+        <div class="input-group">
+          <label>जन्म तिथि (Date of Birth)</label>
+          <input type="date" id="login-dob">
+        </div>
+        <div class="input-group">
+          <label>पासवर्ड (Password)</label>
+          <input type="password" id="login-password" placeholder="••••••••">
+        </div>
+        <button class="btn" onclick="processLogin()">लॉगिन करें</button>
+        <div class="admin-link">
+          पोर्टल एडमिनिस्ट्रेटर? <a href="#" onclick="checkAdminAccess()">यहाँ क्लिक करें</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="screen-admin" class="screen">
+    <div class="admin-container">
+      <h1>Admin Panel</h1>
+      <p class="sub-title">डेटाबेस और ब्रांडिंग मैनेजमेंट</p>
+      <button class="btn-logout" onclick="navigateTo('login')">Logout</button>
+
+      <h2>यूनिवर्सिटी ब्रांडिंग बदलें (Logo & Title)</h2>
+      <div class="form-grid">
+        <div class="input-field">
+          <label>वेबसाइट लोगो चुनें (Emoji)</label>
+          <select id="config-logo">
+            <option value="🎓">🎓 Graduation Cap</option>
+            <option value="📖">📖 Open Book</option>
+            <option value="🏛️">🏛️ Classical Building</option>
+            <option value="🔬">🔬 Microscope</option>
+            <option value="🌟">🌟 Star</option>
+          </select>
+        </div>
+        <div class="input-field">
+          <label>यूनिवर्सिटी का नाम (Website Title)</label>
+          <input type="text" id="config-title" placeholder="Ex: Dr. APJ Kalam University">
+        </div>
+      </div>
+      <button onclick="saveBrandingConfig()" style="background:#444; margin-top:0;">ब्रांडिंग अपडेट करें</button>
+
+      <h2>नया छात्र रिकॉर्ड जोड़ें (PDF फॉर्मेट)</h2>
+      <div class="form-grid">
+        <div class="input-field">
+          <label>रोल नंबर (Roll Number)</label>
+          <input type="text" id="admin-roll" placeholder="Ex: 230101">
+        </div>
+        <div class="input-field">
+          <label>जन्म तिथि (DOB)</label>
+          <input type="date" id="admin-dob">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="input-field">
+          <label>छात्र का नाम (Student Name)</label>
+          <input type="text" id="admin-name" placeholder="Ex: Manvendra Singh">
+        </div>
+        <div class="input-field">
+          <label>छात्र पासवर्ड (Student Password)</label>
+          <input type="text" id="admin-password" placeholder="Ex: Student@123">
+        </div>
+      </div>
+      <div class="input-field">
+        <label>अंकतालिका फ़ाइल (Select Result PDF Only)</label>
+        <input type="file" id="admin-pdf" accept=".pdf">
+      </div>
+      <button onclick="processUpload()">डेटा सिंक और अपलोड करें</button>
+
+      <div class="list" id="student-list-area"></div>
+    </div>
+  </div>
+
+
+  <div id="screen-result" class="screen">
+    <div class="result-container">
+      <h1 id="result-portal-title">Dr. APJ Kalam</h1>
+      <h2>Official Student Result Sheet</h2>
+      <div id="content"></div>
+      <button onclick="processLogout()">लॉगआउट (Logout)</button>
+    </div>
+  </div>
+
+  <script>
+    // State management
+    let students = JSON.parse(localStorage.getItem('students')) || {};
+    let config = JSON.parse(localStorage.getItem('portal_config')) || { logo: "🎓", title: "Dr. APJ Kalam" };
+
+    // Screen Router function
+    function navigateTo(screenName) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const body = document.getElementById('main-body');
+      
+      if (screenName === 'login') {
+        body.className = "login-body";
+        document.getElementById('screen-login').classList.add('active');
+      } else if (screenName === 'admin') {
+        body.className = "";
+        document.getElementById('screen-admin').classList.add('active');
+        loadStudentList();
+        loadBrandingInputs();
+      } else if (screenName === 'result') {
+        body.className = "";
+        document.getElementById('screen-result').classList.add('active');
+        renderResultData();
+      }
+    }
+
+    // Apply branding settings
+    function applyBranding() {
+      document.getElementById('portal-logo').innerText = config.logo;
+      document.getElementById('portal-title').innerText = config.title;
+      document.getElementById('result-portal-title').innerText = config.title;
+    }
+
+    function loadBrandingInputs() {
+      document.getElementById('config-logo').value = config.logo;
+      document.getElementById('config-title').value = config.title;
+    }
+
+    function saveBrandingConfig() {
+      config.logo = document.getElementById('config-logo').value;
+      config.title = document.getElementById('config-title').value.trim() || "Dr. APJ Kalam";
+      localStorage.setItem('portal_config', JSON.stringify(config));
+      applyBranding();
+      alert("Website Logo aur Title kamyabi se update ho gaya!");
+    }
+
+    // Authentication Functions
+    function processLogin() {
+      const roll = document.getElementById('login-roll').value.trim();
+      const dob = document.getElementById('login-dob').value;
+      const pass = document.getElementById('login-password').value;
+
+      if (!roll || !dob || !pass) return alert("Kripya sabhi fields sahi se bharein!");
+
+      const student = students[roll];
+      if (student && student.dob === dob && student.password === pass) {
+        student.rollNumber = roll; 
+        localStorage.setItem('currentStudent', JSON.stringify(student));
+        navigateTo('result');
+      } else {
+        alert("Galat Roll Number, DOB ya Password!");
+      }
+    }
+
+    function checkAdminAccess() {
+      const pass = prompt("Admin suraksha code darj karein:");
+      if (pass === "Manvendra#123") navigateTo('admin');
+      else if(pass !== null) alert("Galat admin password!");
+    }
+
+    // Database Management
+    function processUpload() {
+      const roll = document.getElementById('admin-roll').value.trim();
+      const dob = document.getElementById('admin-dob').value;
+      const pass = document.getElementById('admin-password').value;
+      const name = document.getElementById('admin-name').value;
+      const file = document.getElementById('admin-pdf').files[0];
+
+      if (!roll || !dob || !pass || !name || !file) return alert("Kripya saari details bharein aur PDF attach karein!");
+      if (file.size > 1500000) return alert("PDF file ka size 1.5MB se kam hona chahiye!");
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        students[roll] = { name, dob, password: pass, pdf: e.target.result };
+        try {
+          localStorage.setItem('students', JSON.stringify(students));
+          alert("Student record safe ho gaya!");
+          
+          // Clear inputs
+          document.getElementById('admin-roll').value = '';
+          document.getElementById('admin-dob').value = '';
+          document.getElementById('admin-password').value = '';
+          document.getElementById('admin-name').value = '';
+          document.getElementById('admin-pdf').value = '';
+          
+          loadStudentList();
+        } catch(err) {
+          alert("Storage full! Kripya choti size ki PDF upload karein.");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadStudentList() {
+      const div = document.getElementById('student-list-area');
+      div.innerHTML = "<h2>Panjikrit Chhatra Suchi (Database)</h2>";
+      const keys = Object.keys(students);
+      if(keys.length === 0) {
+        div.innerHTML += "<p style='color:#888; font-size:14px;'>Koi record nahi mila.</p>";
+        return;
+      }
+      keys.forEach(roll => {
+        div.innerHTML += `
+          <div class="student-item">
+            <div><strong>Roll No:</strong> ${roll} <br><span style="color:#666"><strong>Name:</strong> ${students[roll].name}</span></div>
+            <button class="delete-btn" onclick="deleteStudentRecord('${roll}')">Delete</button>
+          </div>
+        `;
+      });
+    }
+
+    function deleteStudentRecord(roll) {
+      if (confirm(`Kya aap roll no ${roll} ka data delete karna chahte hain?`)) {
+        delete students[roll];
+        localStorage.setItem('students', JSON.stringify(students));
+        loadStudentList();
+      }
+    }
+
+    function renderResultData() {
+      const student = JSON.parse(localStorage.getItem('currentStudent'));
+      const contentDiv = document.getElementById('content');
+      if (student && student.pdf) {
+        contentDiv.innerHTML = `
+          <div class="meta-box">
+            <h3>Pariksharthi ka Naam: ${student.name}</h3>
+            <p><strong>Anukramank (Roll No):</strong> ${student.rollNumber}</p>
+          </div>
+          <a href="${student.pdf}" download="Result_${student.rollNumber}.pdf" class="download-btn">📥 Download PDF</a>
+          <div class="pdf-frame-wrapper"><iframe src="${student.pdf}"></iframe></div>
+        `;
+      } else {
+        contentDiv.innerHTML = `<h3 style="text-align:center; color:#e53e3e;">Koi parinam nahi mila.</h3>`;
+      }
+    }
+
+    function processLogout() {
+      localStorage.removeItem('currentStudent');
+      navigateTo('login');
+    }
+
+    // Initialize branding on load
+    applyBranding();
+  </script>
+</body>
+</html>
